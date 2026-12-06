@@ -1,0 +1,628 @@
+{
+ "W": 2.7,
+ "H": 3.6,
+ "T": 0.45,
+ "assets": {
+  "facade_window": {
+   "file": "facade_window.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    3.5999999046325684,
+    0.5199999809265137
+   ],
+   "tris": 324,
+   "materials": [
+    "M_Brick_Red",
+    "M_Glass_Window",
+    "M_Stone_Trim",
+    "M_Window_Paint"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png",
+    "metal_paint_albedo.png",
+    "metal_paint_normal.png",
+    "metal_paint_rough.png"
+   ],
+   "issues": []
+  },
+  "facade_blank": {
+   "file": "facade_blank.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    3.5999999046325684,
+    0.47999998927116394
+   ],
+   "tris": 36,
+   "materials": [
+    "M_Brick_Red",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "facade_window_yellow": {
+   "file": "facade_window_yellow.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    3.5999999046325684,
+    0.5199999809265137
+   ],
+   "tris": 324,
+   "materials": [
+    "M_Brick_Yellow",
+    "M_Glass_Window",
+    "M_Stone_Trim",
+    "M_Window_Paint"
+   ],
+   "textures": [
+    "brick_yellow_albedo.png",
+    "brick_yellow_normal.png",
+    "brick_yellow_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png",
+    "metal_paint_albedo.png",
+    "metal_paint_normal.png",
+    "metal_paint_rough.png"
+   ],
+   "issues": []
+  },
+  "facade_blank_yellow": {
+   "file": "facade_blank_yellow.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    3.5999999046325684,
+    0.47999998927116394
+   ],
+   "tris": 36,
+   "materials": [
+    "M_Brick_Yellow",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_yellow_albedo.png",
+    "brick_yellow_normal.png",
+    "brick_yellow_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "facade_entrance": {
+   "file": "facade_entrance.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    -0.5099999904632568,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    4.109999656677246,
+    1.409999966621399
+   ],
+   "tris": 288,
+   "materials": [
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Glass_Window",
+    "M_Stone_Trim",
+    "M_Wood_Door"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png",
+    "wood_dark_albedo.png",
+    "wood_dark_normal.png",
+    "wood_dark_rough.png"
+   ],
+   "issues": []
+  },
+  "facade_storefront": {
+   "file": "facade_storefront.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    3.5999999046325684,
+    0.6499999761581421
+   ],
+   "tris": 168,
+   "materials": [
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Glass_Shop",
+    "M_Stone_Trim",
+    "M_Wood_Door"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png",
+    "wood_dark_albedo.png",
+    "wood_dark_normal.png",
+    "wood_dark_rough.png"
+   ],
+   "issues": []
+  },
+  "corner": {
+   "file": "corner.gltf",
+   "aabb_min": [
+    -0.02500000037252903,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.4749999940395355,
+    3.5999999046325684,
+    0.4749999940395355
+   ],
+   "tris": 300,
+   "materials": [
+    "M_Brick_Red",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "corner_yellow": {
+   "file": "corner_yellow.gltf",
+   "aabb_min": [
+    -0.02500000037252903,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.4749999940395355,
+    3.5999999046325684,
+    0.4749999940395355
+   ],
+   "tris": 300,
+   "materials": [
+    "M_Brick_Yellow",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_yellow_albedo.png",
+    "brick_yellow_normal.png",
+    "brick_yellow_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "cornice": {
+   "file": "cornice.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.0
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    0.5600000023841858,
+    0.46000000834465027
+   ],
+   "tris": 260,
+   "materials": [
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "cornice_corner": {
+   "file": "cornice_corner.gltf",
+   "aabb_min": [
+    -0.46000000834465027,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.9099999666213989,
+    0.5600000023841858,
+    0.9099999666213989
+   ],
+   "tris": 68,
+   "materials": [
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "belt": {
+   "file": "belt.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.0
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    0.15000000596046448,
+    0.07000000029802322
+   ],
+   "tris": 20,
+   "materials": [
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "belt_corner": {
+   "file": "belt_corner.gltf",
+   "aabb_min": [
+    -0.07000000029802322,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.5199999809265137,
+    0.15000000596046448,
+    0.5199999809265137
+   ],
+   "tris": 32,
+   "materials": [
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "plinth": {
+   "file": "plinth.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.0
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    0.8999999761581421,
+    0.07000000029802322
+   ],
+   "tris": 16,
+   "materials": [
+    "M_Stone_Plinth"
+   ],
+   "textures": [
+    "stone_plinth_albedo.png",
+    "stone_plinth_normal.png",
+    "stone_plinth_rough.png"
+   ],
+   "issues": []
+  },
+  "plinth_corner": {
+   "file": "plinth_corner.gltf",
+   "aabb_min": [
+    -0.07000000029802322,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.5199999809265137,
+    0.8999999761581421,
+    0.5199999809265137
+   ],
+   "tris": 26,
+   "materials": [
+    "M_Stone_Plinth"
+   ],
+   "textures": [
+    "stone_plinth_albedo.png",
+    "stone_plinth_normal.png",
+    "stone_plinth_rough.png"
+   ],
+   "issues": []
+  },
+  "parapet": {
+   "file": "parapet.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    0.0,
+    -0.4000000059604645
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    1.0,
+    0.45000001788139343
+   ],
+   "tris": 24,
+   "materials": [
+    "M_Brick_Red",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "parapet_corner": {
+   "file": "parapet_corner.gltf",
+   "aabb_min": [
+    -0.05000000074505806,
+    0.0,
+    -0.44999998807907104
+   ],
+   "aabb_size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "tris": 48,
+   "materials": [
+    "M_Brick_Red",
+    "M_Stone_Trim"
+   ],
+   "textures": [
+    "brick_red_albedo.png",
+    "brick_red_normal.png",
+    "brick_red_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "fire_escape": {
+   "file": "fire_escape.gltf",
+   "aabb_min": [
+    -1.375,
+    -3.559999942779541,
+    -0.0
+   ],
+   "aabb_size": [
+    2.75,
+    4.559999942779541,
+    1.125
+   ],
+   "tris": 952,
+   "materials": [
+    "M_Iron_Black"
+   ],
+   "textures": [
+    "metal_paint_albedo.png",
+    "metal_paint_normal.png",
+    "metal_paint_rough.png"
+   ],
+   "issues": []
+  },
+  "water_tower": {
+   "file": "water_tower.gltf",
+   "aabb_min": [
+    -1.7999999523162842,
+    0.0,
+    -1.7999999523162842
+   ],
+   "aabb_size": [
+    3.690000057220459,
+    7.699999809265137,
+    3.5999999046325684
+   ],
+   "tris": 1180,
+   "materials": [
+    "M_Iron_Black",
+    "M_Wood_Weathered"
+   ],
+   "textures": [
+    "metal_paint_albedo.png",
+    "metal_paint_normal.png",
+    "metal_paint_rough.png",
+    "wood_floor_dark_albedo.png",
+    "wood_floor_dark_normal.png",
+    "wood_floor_dark_rough.png"
+   ],
+   "issues": []
+  },
+  "chimney": {
+   "file": "chimney.gltf",
+   "aabb_min": [
+    -0.5199999809265137,
+    0.0,
+    -0.3700000047683716
+   ],
+   "aabb_size": [
+    1.0399999618530273,
+    2.299999952316284,
+    0.7400000095367432
+   ],
+   "tris": 200,
+   "materials": [
+    "M_Brick_Soot",
+    "M_Stone_Trim",
+    "M_Terracotta"
+   ],
+   "textures": [
+    "brick_soot_albedo.png",
+    "brick_soot_normal.png",
+    "brick_soot_rough.png",
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png",
+    "terracotta_albedo.png",
+    "terracotta_normal.png",
+    "terracotta_rough.png"
+   ],
+   "issues": []
+  },
+  "streetlamp": {
+   "file": "streetlamp.gltf",
+   "aabb_min": [
+    -0.25999999046325684,
+    0.0,
+    -0.25999999046325684
+   ],
+   "aabb_size": [
+    0.5199999809265137,
+    5.070000171661377,
+    0.5199999809265137
+   ],
+   "tris": 438,
+   "materials": [
+    "M_Iron_Green",
+    "M_Lamp_Glass"
+   ],
+   "textures": [
+    "metal_green_albedo.png",
+    "metal_green_normal.png",
+    "metal_green_rough.png"
+   ],
+   "issues": []
+  },
+  "hydrant": {
+   "file": "hydrant.gltf",
+   "aabb_min": [
+    -0.20000000298023224,
+    0.0,
+    -0.1599999964237213
+   ],
+   "aabb_size": [
+    0.4000000059604645,
+    0.8399999737739563,
+    0.36000001430511475
+   ],
+   "tris": 300,
+   "materials": [
+    "M_Iron_Red"
+   ],
+   "textures": [
+    "metal_red_albedo.png",
+    "metal_red_normal.png",
+    "metal_red_rough.png"
+   ],
+   "issues": []
+  },
+  "curb": {
+   "file": "curb.gltf",
+   "aabb_min": [
+    -1.350000023841858,
+    -0.30000001192092896,
+    -0.30000001192092896
+   ],
+   "aabb_size": [
+    2.700000047683716,
+    0.45000001788139343,
+    0.30000001192092896
+   ],
+   "tris": 16,
+   "materials": [
+    "M_Concrete"
+   ],
+   "textures": [
+    "concrete_albedo.png",
+    "concrete_normal.png",
+    "concrete_rough.png"
+   ],
+   "issues": []
+  },
+  "photo_frame": {
+   "file": "photo_frame.gltf",
+   "aabb_min": [
+    -0.11999999731779099,
+    0.0,
+    -0.07073748856782913
+   ],
+   "aabb_size": [
+    0.23999999463558197,
+    0.30000001192092896,
+    0.07873749732971191
+   ],
+   "tris": 384,
+   "materials": [
+    "M_Cardboard",
+    "M_Clip_Metal",
+    "M_Frame_Wood",
+    "M_Mat_Board",
+    "M_Note_Letter",
+    "M_Note_Paper",
+    "M_Photo_Glass",
+    "M_Photo_Mom"
+   ],
+   "textures": [
+    "cardboard_albedo.png",
+    "cardboard_normal.png",
+    "cardboard_rough.png",
+    "paper_albedo.png",
+    "paper_letter_albedo.png",
+    "paper_letter_normal.png",
+    "paper_letter_rough.png",
+    "paper_normal.png",
+    "paper_rough.png",
+    "photo_mom.png",
+    "wood_frame_albedo.png",
+    "wood_frame_normal.png",
+    "wood_frame_rough.png"
+   ],
+   "issues": []
+  }
+ }
+}

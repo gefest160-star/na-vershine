@@ -17,3 +17,12 @@ tools/*.err
 # Мусор
 *.tmp
 *.import~
+
+# Служебная метка активной сессии
+.agent_heartbeat
+blender/*.blend1
+
+
+# Исходники ассетов (архивы MPFB, запасные модели, 2k-текстуры Poly Haven) — восстанавливаются скриптами tools/fetch_polyhaven.py, apply_ph_textures.py
+assets_src/
+assets/ph/textures/

@@ -1,3 +1,4 @@
+@tool
 class_name Level
 extends Node3D
 ## Локация, собранная кодом: стены, коллизии, точки взаимодействия, персонажи.
@@ -20,6 +21,7 @@ var cam_dist: float = 8.0
 var ambience: String = "quiet"
 var light_scale: float = 1.0     # множитель дневного света (вечерние сцены)
 var city_elev: float = 0.0
+var upper: Node3D = null         # этажи здания над комнатой (Kit.wrap): гаснут, когда камера выше потолка
 var t: float = 0.0
 var _hidden: Dictionary = {}
 
@@ -52,7 +54,8 @@ func add_npc(p_id: String, hm: Human, pos: Vector3, rot: float, label: String = 
 	hm.home_rot = rot
 	add_child(hm)
 	npcs[p_id] = hm
-	if solid:
+	# сквозь людей не проходят — даже сквозь сидящих (их стул тоже твёрдый)
+	if solid or hm.pose == "sit" or hm.pose == "fish":
 		var sb := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
 		var cap := CapsuleShape3D.new()
@@ -83,9 +86,15 @@ func remove_inter(p_id: String) -> void:
 
 func remove_npc(p_id: String) -> void:
 	if npcs.has(p_id):
-		var hm: Human = npcs[p_id]
+		var hm: Variant = npcs[p_id]
 		npcs.erase(p_id)
-		hm.queue_free()
+		# один и тот же человек может числиться под двумя именами (guest0 и guest_m)
+		for k in npcs.keys():
+			if is_same(npcs[k], hm):
+				npcs.erase(k)
+				remove_inter(k)
+		if is_instance_valid(hm):
+			(hm as Node).queue_free()
 	remove_inter(p_id)
 
 
@@ -126,6 +135,8 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var p := cam.global_position
+	if upper != null:
+		upper.visible = p.y < h + 0.3
 	_set_wall("back", p.z < -d / 2.0 + 0.4)
 	_set_wall("front", p.z > d / 2.0 - 0.4)
 	_set_wall("left", p.x < -w / 2.0 + 0.4)

@@ -15,9 +15,16 @@ var _tspeed: float = 2.4
 
 
 ## Внешность героя меняется от главы к главе.
+## Облик героя по главе; тело "hero" — только у него.
 static func look(ch: int) -> Dictionary:
+	var d := _look(ch)
+	d["body"] = "hero"
+	return d
+
+
+static func _look(ch: int) -> Dictionary:
 	match ch:
-		1:
+		0, 1:
 			return {"shirt": 0xd8d2c4, "coat": 0x7d93ab, "pants": 0x3d4654, "hair": 0x4a3524, "shoes": 0x3a2a20}
 		2:
 			return {"shirt": 0xc8c2b6, "coat": 0x5f7186, "pants": 0x363d49, "hair": 0x4a3524, "shoes": 0x2a2018}
@@ -26,7 +33,11 @@ static func look(ch: int) -> Dictionary:
 		4:
 			return {"shirt": 0x77746e, "coat": 0x2b2e36, "long_coat": true, "pants": 0x202329, "hair": 0x4a3524, "hat": 0x1e2026}
 		_:
-			return {"shirt": 0xf2efe6, "coat": 0x101114, "pants": 0x101114, "hair": 0x4a3524, "tie": 0x0a0a0a, "shoes": 0x050505}
+			if Game.flags.get("revenge", false):
+				# ветка «Месть»: смокинг тот же, но лицо своё — он пришёл не за местом наверху
+				return {"shirt": 0xf2efe6, "coat": 0x101114, "pants": 0x101114, "hair": 0x4a3524, "tie": 0x0a0a0a, "shoes": 0x050505}
+			# глава 5: он наверху — и лица у него больше нет
+			return {"shirt": 0xf2efe6, "coat": 0x101114, "pants": 0x101114, "hair": 0x4a3524, "tie": 0x0a0a0a, "shoes": 0x050505, "faceless": true}
 
 
 func _init() -> void:
@@ -52,6 +63,8 @@ func _init() -> void:
 
 func restyle(ch: int) -> void:
 	human.restyle(look(ch))
+	# как герой стоит, когда ничего не делает: с каждой главой — тяжелее
+	human.mood = ["", "", "", "idle_shift", "sad", "idle_shift"][clampi(ch, 0, 5)]
 
 
 func teleport(pos: Vector3, rot: float) -> void:

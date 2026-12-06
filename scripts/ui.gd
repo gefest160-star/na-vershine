@@ -23,9 +23,25 @@ const SPEAKERS := {
 	"lady": {"name": "Дама", "color": Color(0.9, 0.7, 0.75)},
 	"guest_m": {"name": "Гость в маске", "color": Color(0.82, 0.77, 0.91)},
 	"guest_f": {"name": "Гостья в маске", "color": Color(0.82, 0.77, 0.91)},
+	"mom": {"name": "Мама — письмо", "color": Color(0.86, 0.8, 0.68), "italic": true},
+	"guide": {"name": "Обучение", "color": Color(0.6, 0.85, 0.75)},
+	"guard": {"name": "Охранник", "color": Color(0.9, 0.5, 0.45)},
+	"gent": {"name": "Старик с газетой", "color": Color(0.77, 0.72, 0.6)},
+	"watchman": {"name": "Сторож", "color": Color(0.85, 0.7, 0.45)},
+	"guard2": {"name": "Второй охранник", "color": Color(0.9, 0.5, 0.45)},
+	"fisher": {"name": "Рыбак", "color": Color(0.7, 0.78, 0.82)},
+	"fisher2": {"name": "Рыбак помоложе", "color": Color(0.7, 0.78, 0.82)},
+	"colonel": {"name": "Полковник Зубов", "color": Color(0.72, 0.8, 0.66)},
+	"duty": {"name": "Дежурный", "color": Color(0.66, 0.74, 0.86)},
+	"gromov": {"name": "Громов", "color": Color(0.8, 0.74, 0.6)},
+	"son": {"name": "Пётр Семёнов", "color": Color(0.86, 0.76, 0.6)},
+	"enemy": {"name": "Охрана", "color": Color(0.9, 0.45, 0.45)},
+	"radio": {"name": "Радио", "color": Color(0.75, 0.82, 0.7)},
 }
 
 var serif: SystemFont
+var opt_mode: OptionButton
+var res_info: Label
 var serif_i: SystemFont
 var sans: SystemFont
 var hud: Control
@@ -55,6 +71,16 @@ var btn_resume: Button
 var btn_voice: Button
 var menu_sub: Label
 var menu_bg: ColorRect
+var menu_main: VBoxContainer
+var menu_settings: VBoxContainer
+var menu_buttons: VBoxContainer
+var menu_title: Label
+var logo: TextureRect
+var made_in: HBoxContainer
+var btn_tutorial: Button
+var _intro_played: bool = false
+var _hint_panel: PanelContainer
+var _hint_label: Label
 
 var typing: bool = false
 var choosing: bool = false
@@ -168,11 +194,15 @@ void fragment() {
 	ov.add_child(obj_label)
 
 	chapter_tag = _lbl("", 14, Color(0.81, 0.78, 0.7, 0.75))
+	# справа внизу: справа вверху теперь инвентарь, и надпись налезала на вещи
 	chapter_tag.anchor_left = 1.0
 	chapter_tag.anchor_right = 1.0
+	chapter_tag.anchor_top = 1.0
+	chapter_tag.anchor_bottom = 1.0
 	chapter_tag.offset_left = -520
 	chapter_tag.offset_right = -26
-	chapter_tag.offset_top = 22
+	chapter_tag.offset_top = -34
+	chapter_tag.offset_bottom = -10
 	chapter_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud.add_child(chapter_tag)
 
@@ -186,7 +216,7 @@ void fragment() {
 	hud.add_child(loc_label)
 
 	prompt = PanelContainer.new()
-	prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.04, 0.04, 0.055, 0.78), Color(GOLD, 0.6), 0, 0, 1))
+	prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.02, 0.02, 0.03, 0.9), Color(GOLD, 0.85), 0, 0, 2))
 	prompt.anchor_left = 0.5
 	prompt.anchor_right = 0.5
 	prompt.anchor_top = 1.0
@@ -197,7 +227,8 @@ void fragment() {
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt.visible = false
 	hud.add_child(prompt)
-	prompt_label = _lbl("", 19, Color(0.95, 0.93, 0.88))
+	prompt_label = _lbl("", 22, Color(0.98, 0.96, 0.9))
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_child(prompt_label)
 
 	keys_hint = _lbl("WASD — ходить   ·   Shift — бежать   ·   мышь / ← → — камера   ·   E — действие   ·   Esc — меню", 13, Color(0.6, 0.58, 0.52, 0.8))
@@ -296,14 +327,14 @@ func _slider_row(parent: Control, title: String, value: float, cb: Callable) -> 
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	var l := _lbl(title, 17, Color(0.72, 0.7, 0.64))
-	l.custom_minimum_size = Vector2(150, 0)
+	l.custom_minimum_size = Vector2(190, 0)
 	row.add_child(l)
 	var s := HSlider.new()
 	s.min_value = 0.0
 	s.max_value = 1.0
 	s.step = 0.01
 	s.value = value
-	s.custom_minimum_size = Vector2(190, 24)
+	s.custom_minimum_size = Vector2(240, 24)
 	s.focus_mode = Control.FOCUS_NONE
 	s.value_changed.connect(cb)
 	row.add_child(s)
@@ -318,69 +349,243 @@ func _build_menu() -> void:
 	_full(menu_bg)
 	menu_bg.color = Color(0.02, 0.025, 0.04, 0.9)
 	menu.add_child(menu_bg)
-	var vb := VBoxContainer.new()
-	_full(vb)
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 11)
-	menu.add_child(vb)
-	var title := _lbl("Н А   В Е Р Ш И Н Е", 78, Color(0.93, 0.91, 0.86), serif)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(title)
+
+	# --- главная страница: логотип, название, кнопки ---
+	menu_main = VBoxContainer.new()
+	_full(menu_main)
+	menu_main.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_main.add_theme_constant_override("separation", 10)
+	menu.add_child(menu_main)
+	logo = TextureRect.new()
+	logo.texture = load("res://ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(0, 250)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_main.add_child(logo)
+	menu_title = _lbl("Н А   В Е Р Ш И Н Е", 86, Color(0.93, 0.91, 0.86), serif)
+	menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_main.add_child(menu_title)
 	menu_sub = _lbl("История человека, который хотел подняться наверх.", 22, Color(0.6, 0.58, 0.52), serif_i)
 	menu_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(menu_sub)
+	menu_main.add_child(menu_sub)
 	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 26)
-	vb.add_child(sp)
+	sp.custom_minimum_size = Vector2(0, 18)
+	menu_main.add_child(sp)
+	menu_buttons = VBoxContainer.new()
+	menu_buttons.add_theme_constant_override("separation", 10)
+	menu_main.add_child(menu_buttons)
 	btn_resume = _menu_button("Вернуться в игру")
 	btn_continue = _menu_button("Продолжить")
 	btn_new = _menu_button("Новая игра")
+	btn_tutorial = _menu_button("Обучение")
+	var btn_settings := _menu_button("Настройки")
 	var btn_quit := _menu_button("Выход")
-	for b in [btn_resume, btn_continue, btn_new, btn_quit]:
+	for b in [btn_resume, btn_continue, btn_new, btn_tutorial, btn_settings, btn_quit]:
 		var c := CenterContainer.new()
 		c.add_child(b)
-		vb.add_child(c)
+		menu_buttons.add_child(c)
 	btn_resume.pressed.connect(func(): Game.resume())
 	btn_continue.pressed.connect(func(): Game.continue_game())
 	btn_new.pressed.connect(func(): Game.new_game())
+	btn_tutorial.pressed.connect(func(): Game.start_tutorial())
+	btn_settings.pressed.connect(func(): _show_page("settings"))
 	btn_quit.pressed.connect(func(): get_tree().quit())
-	var sp2 := Control.new()
-	sp2.custom_minimum_size = Vector2(0, 16)
-	vb.add_child(sp2)
+
+	# --- низ экрана: «Made in Godot» ---
+	made_in = HBoxContainer.new()
+	made_in.anchor_left = 0.0
+	made_in.anchor_right = 1.0
+	made_in.anchor_top = 1.0
+	made_in.anchor_bottom = 1.0
+	made_in.offset_top = -78
+	made_in.offset_bottom = -18
+	made_in.alignment = BoxContainer.ALIGNMENT_CENTER
+	made_in.add_theme_constant_override("separation", 14)
+	made_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gl := TextureRect.new()
+	gl.texture = load("res://ui/godot_logo.png")
+	gl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gl.custom_minimum_size = Vector2(54, 54)
+	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made_in.add_child(gl)
+	var ml := _lbl("Made in Godot", 24, Color(0.8, 0.8, 0.82), sans)
+	ml.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	made_in.add_child(ml)
+	menu.add_child(made_in)
+
+	# --- страница настроек ---
+	menu_settings = VBoxContainer.new()
+	_full(menu_settings)
+	menu_settings.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_settings.add_theme_constant_override("separation", 10)
+	menu_settings.visible = false
+	menu.add_child(menu_settings)
+	var st := _lbl("Настройки", 48, Color(0.93, 0.91, 0.86), serif)
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_settings.add_child(st)
+	_section(menu_settings, "Экран")
+	_option_row(menu_settings, "Разрешение", Settings.resolution_names(), Settings.res_idx + 1, func(i):
+		Settings.res_idx = i - 1
+		await Settings.apply_display(get_tree())
+		_refresh_res_info()
+		Game.save_settings())
+	opt_mode = _option_row(menu_settings, "Режим", Settings.MODES, Settings.mode, func(i):
+		Settings.mode = i
+		await Settings.apply_display(get_tree())
+		_refresh_res_info()
+		Game.save_settings())
+	res_info = _lbl("", 14, Color(0.55, 0.53, 0.47))
+	res_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_settings.add_child(res_info)
+	_option_row(menu_settings, "Качество графики", Settings.QUALITY, Settings.quality, func(i):
+		Settings.quality = i
+		Game.apply_quality()
+		Game.save_settings())
+	_section(menu_settings, "Звук")
+	_slider_row(menu_settings, "Общая громкость", Au.vol_master, func(v): Au.set_volume("master", v))
+	_slider_row(menu_settings, "Голоса", Au.vol_voice, func(v): Au.set_volume("voice", v))
+	_slider_row(menu_settings, "Музыка", Au.vol_music, func(v): Au.set_volume("music", v))
+	_slider_row(menu_settings, "Звуки", Au.vol_sfx, func(v): Au.set_volume("sfx", v))
+	_slider_row(menu_settings, "Окружение", Au.vol_amb, func(v): Au.set_volume("amb", v))
 	var vrow := HBoxContainer.new()
 	vrow.alignment = BoxContainer.ALIGNMENT_CENTER
 	vrow.add_theme_constant_override("separation", 16)
 	var vl := _lbl("Озвучка реплик", 17, Color(0.72, 0.7, 0.64))
-	vl.custom_minimum_size = Vector2(150, 0)
+	vl.custom_minimum_size = Vector2(190, 0)
 	vrow.add_child(vl)
 	btn_voice = _menu_button("включена")
-	btn_voice.custom_minimum_size = Vector2(190, 34)
+	btn_voice.custom_minimum_size = Vector2(240, 34)
 	btn_voice.add_theme_font_size_override("font_size", 17)
 	btn_voice.pressed.connect(func():
 		Au.voice_on = not Au.voice_on
 		btn_voice.text = "включена" if Au.voice_on else "выключена"
 		Game.save_settings())
 	vrow.add_child(btn_voice)
-	vb.add_child(vrow)
-	_slider_row(vb, "Голоса", Au.vol_voice, func(v): Au.set_volume("voice", v))
-	_slider_row(vb, "Музыка", Au.vol_music, func(v): Au.set_volume("music", v))
-	_slider_row(vb, "Звуки", Au.vol_sfx, func(v): Au.set_volume("sfx", v))
+	menu_settings.add_child(vrow)
 	var sp3 := Control.new()
 	sp3.custom_minimum_size = Vector2(0, 14)
-	vb.add_child(sp3)
-	var help := _lbl("WASD — ходить   ·   Shift — бежать   ·   мышь (зажать и тянуть) или ← → — камера   ·   колёсико — приближение\nE — действовать и говорить   ·   Пробел — следующая реплика   ·   1–3 — выбор ответа   ·   F11 — полный экран", 15, Color(0.55, 0.53, 0.47))
+	menu_settings.add_child(sp3)
+	var help := _lbl("WASD — ходить   ·   Shift — бежать   ·   мышь (зажать и тянуть) или ← → — камера   ·   колёсико — приближение\nE — действовать и говорить   ·   Пробел — следующая реплика   ·   1–3 — выбор ответа   ·   I — вещи   ·   F11 — полный экран", 15, Color(0.55, 0.53, 0.47))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(help)
+	menu_settings.add_child(help)
+	var back := _menu_button("Назад")
+	var bc := CenterContainer.new()
+	bc.add_child(back)
+	menu_settings.add_child(bc)
+	back.pressed.connect(func(): _show_page("main"))
+
+
+func _section(parent: Control, title: String) -> void:
+	var l := _lbl(title, 20, GOLD, serif)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(l)
+
+
+func _option_row(parent: Control, title: String, items: Array, value: int, cb: Callable) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	var l := _lbl(title, 17, Color(0.72, 0.7, 0.64))
+	l.custom_minimum_size = Vector2(190, 0)
+	row.add_child(l)
+	var ob := OptionButton.new()
+	for it in items:
+		ob.add_item(str(it))
+	ob.select(clampi(value, 0, items.size() - 1))
+	ob.custom_minimum_size = Vector2(240, 32)
+	ob.add_theme_font_override("font", sans)
+	ob.add_theme_font_size_override("font_size", 16)
+	ob.add_theme_stylebox_override("normal", _panel_style(Color(0, 0, 0, 0.35), Color(GOLD, 0.5), 0, 0, 1))
+	ob.add_theme_stylebox_override("hover", _panel_style(Color(GOLD, 0.14), GOLD, 0, 0, 1))
+	ob.add_theme_stylebox_override("pressed", _panel_style(Color(GOLD, 0.14), GOLD, 0, 0, 1))
+	ob.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.item_selected.connect(cb)
+	row.add_child(ob)
+	parent.add_child(row)
+	return ob
+
+
+## Под настройками экрана — что получилось на самом деле (размер окна и разрешение картинки).
+func _refresh_res_info() -> void:
+	if res_info != null:
+		res_info.text = "Сейчас: " + Settings.describe(get_tree())
+
+
+## F11 переключает режим — выпадающий список должен показывать то же самое.
+func sync_settings_ui() -> void:
+	if opt_mode != null:
+		opt_mode.select(Settings.mode)
+	_refresh_res_info()
+
+
+func _show_page(p: String) -> void:
+	menu_main.visible = p == "main"
+	made_in.visible = p == "main"
+	menu_settings.visible = p == "settings"
+	if p == "settings":
+		_refresh_res_info()
+	Au.sfx("blip", -6.0)
 
 
 func show_menu(mode: String, has_save: bool = false, save_label: String = "") -> void:
 	menu.visible = true
+	_show_page("main")
 	menu_bg.color.a = 0.62 if mode == "start" else 0.86
 	btn_resume.get_parent().visible = mode == "pause"
 	btn_continue.get_parent().visible = mode == "start" and has_save
+	btn_tutorial.get_parent().visible = mode == "start"
 	btn_continue.text = "Продолжить" if save_label == "" else "Продолжить — " + save_label
 	btn_new.text = "Новая игра" if mode == "start" else "Начать заново"
 	btn_voice.text = "включена" if Au.voice_on else "выключена"
+	if mode == "start" and not _intro_played:
+		_intro_played = true
+		_play_intro()
+
+
+## Заставка при запуске: проявляется логотип, затем название, «Made in Godot», потом кнопки.
+func _play_intro() -> void:
+	for n in [logo, menu_title, menu_sub, menu_buttons, made_in]:
+		(n as CanvasItem).modulate.a = 0.0
+	if Game.autoplay or Game.shot_mode:
+		for n in [logo, menu_title, menu_sub, menu_buttons, made_in]:
+			(n as CanvasItem).modulate.a = 1.0
+		return
+	var tw := create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_property(logo, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(made_in, "modulate:a", 1.0, 1.4).set_delay(0.6)
+	tw.tween_property(menu_title, "modulate:a", 1.0, 1.0)
+	tw.tween_property(menu_sub, "modulate:a", 1.0, 0.7)
+	tw.tween_property(menu_buttons, "modulate:a", 1.0, 0.6)
+
+
+## Подсказка обучения вверху по центру (не мешает управлению). "" — спрятать.
+func hint(text: String) -> void:
+	if _hint_panel == null:
+		_hint_panel = PanelContainer.new()
+		_hint_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.03, 0.05, 0.05, 0.82), Color(0.6, 0.85, 0.75, 0.7), 0, 3, 0))
+		_hint_panel.anchor_left = 0.25
+		_hint_panel.anchor_right = 0.75
+		_hint_panel.anchor_top = 0.1
+		_hint_panel.anchor_bottom = 0.1
+		_hint_panel.offset_left = 0
+		_hint_panel.offset_right = 0
+		_hint_panel.grow_vertical = Control.GROW_DIRECTION_END
+		_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hint_label = _lbl("", 22, Color(0.92, 0.95, 0.92), serif)
+		_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_hint_panel.add_child(_hint_label)
+		hud.add_child(_hint_panel)
+	_hint_label.text = text
+	_hint_panel.visible = text != ""
+	_hint_panel.offset_bottom = 0
+	if text != "":
+		_hint_panel.modulate.a = 0.0
+		create_tween().tween_property(_hint_panel, "modulate:a", 1.0, 0.3)
 
 
 func hide_menu() -> void:
@@ -398,7 +603,8 @@ func _process(delta: float) -> void:
 	var vh := get_viewport().get_visible_rect().size.y
 	bar_t.offset_bottom = _bar * vh * 0.075
 	bar_b.offset_top = -_bar * vh * 0.075
-	var show_hud := 1.0 - _bar_target
+	var show_hud := 0.0 if Game.fps_mode else 1.0 - _bar_target
+	chapter_tag.visible = not Game.fps_mode
 	obj_panel.modulate.a = lerpf(obj_panel.modulate.a, show_hud if obj_label.text != "" else 0.0, minf(1.0, delta * 6.0))
 	keys_hint.modulate.a = obj_panel.modulate.a
 	if _loc_t > 0.0:
@@ -450,6 +656,7 @@ func say(spk: String, text: String) -> void:
 	dialog.visible = true
 	choosing = false
 	_clear_choices()
+	_speaker_looks(spk)
 	d_hint.visible = true
 	d_name.text = s.get("name", "")
 	d_name.visible = d_name.text != ""
@@ -528,6 +735,23 @@ func hide_dialog() -> void:
 	typing = false
 	choosing = false
 	_clear_choices()
+	# разговор кончился — люди больше не провожают героя взглядом
+	var lv: Variant = Game.level
+	if lv != null and is_instance_valid(lv):
+		for hm in (lv as Level).npcs.values():
+			if is_instance_valid(hm):
+				(hm as Human).watch = null
+
+
+## Говорящий персонаж поворачивает голову к герою (только пока говорит с ним).
+func _speaker_looks(spk: String) -> void:
+	var lv: Variant = Game.level
+	if lv == null or not is_instance_valid(lv) or Game.player == null:
+		return
+	var npcs: Dictionary = (lv as Level).npcs
+	var hm: Variant = npcs.get(spk, npcs.get(spk + "1", null))
+	if hm != null and is_instance_valid(hm):
+		(hm as Human).watch = Game.player
 
 
 func cine(on: bool) -> void:
@@ -549,7 +773,10 @@ func set_prompt(text: String) -> void:
 		return
 	prompt_label.text = "[ E ]   " + text
 	prompt.visible = true
-	prompt.reset_size()
+	# каждый раз заново по центру: иначе после длинной надписи короткая «уезжает» влево
+	var w := prompt.get_combined_minimum_size().x
+	prompt.offset_left = -w / 2.0
+	prompt.offset_right = w / 2.0
 
 
 func location(title: String) -> void:

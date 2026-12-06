@@ -14,7 +14,8 @@ const AMB := {
 }
 ## Выравнивание громкости: треки записаны с очень разным уровнем (дБ к общему знаменателю).
 const MUSIC_GAIN := {"ch1": -8.4, "ch1_restaurant": -3.8, "ch2": 2.2, "ch3": 11.2, "ch4": -0.7, "ch5": 1.9,
-	"ch5_party": -3.8, "credits": 19.0, "menu": 3.9}
+	"ch5_party": -3.8, "credits": 19.0, "menu": 3.9,
+	"revenge": -9.5, "epilogue": -4.0}
 const SFX_GAIN := {"paper": 6.0, "thunder": -5.0, "glass": -5.0, "keys": 3.0, "bolt": 3.0, "door": 2.0, "punch": 3.0}
 const LOOP_KEYS := ["rain", "rain_heavy", "wind", "murmur", "hum", "press", "fire", "waves", "ring"]
 
@@ -22,6 +23,8 @@ var voice_on: bool = true
 var vol_music: float = 0.45
 var vol_sfx: float = 0.8
 var vol_voice: float = 1.0
+var vol_master: float = 1.0
+var vol_amb: float = 0.8
 
 var _music: Array = []            # два плеера для кроссфейда
 var _music_cur: int = 0
@@ -43,7 +46,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_bus("Music", "Master")
 	_bus("Sfx", "Master")
-	_bus("Amb", "Sfx")
+	_bus("Amb", "Master")       # окружение — своя громкость, не зависит от «Звуков»
 	var rain := _bus("Rain", "Amb")
 	_rain_lp = AudioEffectLowPassFilter.new()
 	_rain_lp.cutoff_hz = 1500.0
@@ -140,6 +143,8 @@ func _apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(vol_music, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Sfx"), linear_to_db(maxf(vol_sfx, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voice"), linear_to_db(maxf(vol_voice, 0.0001)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Amb"), linear_to_db(maxf(vol_amb, 0.0001)))
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(vol_master, 0.0001)))
 
 
 func set_volume(kind: String, v: float) -> void:
@@ -150,6 +155,10 @@ func set_volume(kind: String, v: float) -> void:
 			vol_sfx = v
 		"voice":
 			vol_voice = v
+		"master":
+			vol_master = v
+		"amb":
+			vol_amb = v
 	_apply_volumes()
 	Game.save_settings()
 

@@ -1,3 +1,4 @@
+@tool
 class_name B
 extends RefCounted
 ## Статические помощники: материалы, примитивы с плоским шейдингом, стены с окнами.
@@ -9,6 +10,10 @@ static var _meshes: Dictionary = {}
 static var _tex: Dictionary = {}
 ## Множитель яркости ламп: в тёмных главах лампы светят сильнее, чтобы сцена читалась.
 static var light_mul: float = 1.0
+## Текстура стен комнаты (набор из textures/), выставляется Levels.build по локации; "" — гладкий цвет.
+static var wall_tex: String = ""
+## Реалистичный режим: цилиндры и шары гладкие (больше граней, сглаженные нормали).
+static var smooth: bool = true
 
 
 static func C(hex: int, a: float = 1.0) -> Color:
@@ -133,6 +138,8 @@ static func _inst(parent: Node, mesh: Mesh, pos: Vector3, hex: int, o: Dictionar
 	mi.mesh = mesh
 	if o.has("mat"):
 		mi.material_override = o["mat"]
+	elif o.has("tex") and Kit.available():
+		mi.material_override = Kit.tinted(o["tex"], C(hex), o.get("rough", 0.9) / 0.9)
 	else:
 		mi.material_override = mat(hex, o.get("rough", 0.9), o.get("emit", 0.0), o.get("metal", 0.0))
 	mi.position = pos
@@ -157,6 +164,9 @@ static func box(parent: Node, size: Vector3, pos: Vector3, hex: int, o: Dictiona
 
 ## Гранёный цилиндр / усечённый конус.
 static func cyl(parent: Node, r_top: float, r_bot: float, height: float, pos: Vector3, hex: int, sides: int = 8, o: Dictionary = {}) -> MeshInstance3D:
+	var sm_on: bool = smooth and sides >= 6 and not o.get("faceted", false)
+	if sm_on:
+		sides = maxi(sides * 3, 24)
 	var key := "c%.3f,%.3f,%.3f,%d" % [r_top, r_bot, height, sides]
 	var mesh: Mesh = _meshes.get(key)
 	if mesh == null:
@@ -166,13 +176,17 @@ static func cyl(parent: Node, r_top: float, r_bot: float, height: float, pos: Ve
 		cm.height = height
 		cm.radial_segments = sides
 		cm.rings = 1
-		mesh = flat(cm)
+		mesh = cm if sm_on else flat(cm)
 		_meshes[key] = mesh
 	return _inst(parent, mesh, pos, hex, o)
 
 
 ## Гранёная сфера (seg x rings). seg=4, rings=1 даёт октаэдр.
 static func ball(parent: Node, r: float, pos: Vector3, hex: int, seg: int = 8, rings: int = 4, o: Dictionary = {}) -> MeshInstance3D:
+	var sm_on: bool = smooth and seg >= 6 and not o.get("faceted", false)
+	if sm_on:
+		seg = maxi(seg * 3, 24)
+		rings = maxi(rings * 3, 12)
 	var key := "s%.3f,%d,%d" % [r, seg, rings]
 	var mesh: Mesh = _meshes.get(key)
 	if mesh == null:
@@ -181,7 +195,7 @@ static func ball(parent: Node, r: float, pos: Vector3, hex: int, seg: int = 8, r
 		sm.height = r * 2.0
 		sm.radial_segments = seg
 		sm.rings = rings
-		mesh = flat(sm)
+		mesh = sm if sm_on else flat(sm)
 		_meshes[key] = mesh
 	return _inst(parent, mesh, pos, hex, o)
 
@@ -320,6 +334,7 @@ static func wall(lv: Level, side: String, hex: int, openings: Array = [], trim_h
 	var ext: float = t if horiz else 0.0
 	var ops := openings.duplicate()
 	ops.sort_custom(func(a, b): return a.x < b.x)
+	lv.set_meta("ops_" + side, ops)    # проёмы нужны обшивке здания снаружи (Kit.wrap)
 	var segs: Array = []
 	var cur := -half - ext
 	for op in ops:
@@ -338,10 +353,13 @@ static func wall(lv: Level, side: String, hex: int, openings: Array = [], trim_h
 			continue
 		var uc: float = (sg[0] + sg[1]) / 2.0
 		var vc: float = (sg[2] + sg[3]) / 2.0
+		var wo := {}
+		if wall_tex != "" and Kit.available():
+			wo["mat"] = Kit.tinted(wall_tex, C(hex), 0.9)
 		if horiz:
-			box(parent, Vector3(du, dv, t), Vector3(uc, vc, off), hex)
+			box(parent, Vector3(du, dv, t), Vector3(uc, vc, off), hex, wo)
 		else:
-			box(parent, Vector3(t, dv, du), Vector3(off, vc, uc), hex)
+			box(parent, Vector3(t, dv, du), Vector3(off, vc, uc), hex, wo)
 	if horiz:
 		col(lv, Vector3(0, lv.h / 2.0, off), Vector3(length + 2.0 * t, lv.h, t))
 	else:
